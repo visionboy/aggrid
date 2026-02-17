@@ -7,7 +7,15 @@
         icon="grid_on"
         @click="openModal"
       />
+
     </div>
+
+    <q-date-picker
+      v-model="myDate2"
+      label="아이콘만 클릭 가능"
+    />
+
+
 
     <div v-if="savedData.length > 0" class="saved-data-section">
       <h5 class="q-mt-none q-mb-md">저장된 데이터</h5>
@@ -24,6 +32,8 @@
       저장된 데이터가 없습니다. "데이터 관리 열기" 버튼을 클릭하여 데이터를 추가하세요.
     </div>
 
+
+
     <!-- 데이터 그리드 모달 -->
     <DataGridModal v-model="showModal" />
   </q-page>
@@ -33,11 +43,17 @@
 import { ref, computed } from 'vue'
 import { useDataStore } from '../stores/dataStore'
 import DataGridModal from '../components/DataGridModal.vue'
+import QDatePicker from '../components/QDatePicker.vue'
 
 const dataStore = useDataStore()
 const showModal = ref(false)
-
+const date = ref('2026/02/17')
 const savedData = computed(() => dataStore.getSavedData)
+const datetime = ref('2026-02-17 10:00')
+const tab = ref('date') // 기본적으로 날짜 탭을 먼저 보여줌
+
+const myDate1 = ref('2026/02/17')
+const myDate2 = ref('2026/05/01')
 
 const tableColumns = [
   {
