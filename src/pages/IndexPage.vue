@@ -15,7 +15,7 @@
       label="아이콘만 클릭 가능"
     />
 
-
+    <div v-html="htmlContent" @click="handleHtmlClick"></div>
 
     <div v-if="savedData.length > 0" class="saved-data-section">
       <h5 class="q-mt-none q-mb-md">저장된 데이터</h5>
@@ -54,6 +54,23 @@ const tab = ref('date') // 기본적으로 날짜 탭을 먼저 보여줌
 
 const myDate1 = ref('2026/02/17')
 const myDate2 = ref('2026/05/01')
+
+const htmlContent = ref('<a href="#" class="getUserInfo" data-age="30" data-name="albert">click</a>');
+
+const handleHtmlClick = (event) => {
+  // 클릭된 요소가 내가 원하는 클래스를 가졌는지 확인
+  const target = event.target;
+  if (target.classList.contains('getUserInfo')) {
+    const age = target.getAttribute('data-age');
+    const name = target.getAttribute('data-name');
+    func1("userName:"+name+" ,age:"+age);
+  }
+};
+
+const func1 = (id) => {
+  alert(id);
+  console.log("이벤트 위임으로 호출됨! ID:", id);
+};
 
 const tableColumns = [
   {
