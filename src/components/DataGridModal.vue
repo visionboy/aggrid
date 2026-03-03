@@ -19,13 +19,14 @@
             ref="gridRef"
             style="width: 100%; height: 100%;"
             :columnDefs="processedColumnDefs"
-            :rowData="rowData"
             :defaultColDef="defaultColDef"
             :rowSelection="'multiple'"
             :context="gridContext"
             :localeText="AG_GRID_LOCALE_KO"
             :pagination="true"
             :paginationPageSize="5"
+            :rowModelType="'infinite'"
+            :cacheBlockSize="5"
             @grid-ready="onGridReady"
           />
         </div>
@@ -48,6 +49,7 @@ import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-quartz.css'
 import { useDataStore } from '../stores/dataStore'
 import SearchModal from './SearchModal.vue'
+import { fetchPage } from '../services/mockDataService'
 
 
 const props = defineProps({
@@ -133,12 +135,26 @@ const gridContext = {
 const onGridReady = (params) => {
   gridApi.value = params.api
 
-  // 모달이 열릴 때 Store에 저장된 데이터가 있으면 로드
-  const savedData = dataStore.getSavedData
-  if (savedData && savedData.length > 0) {
-    // 깊은 복사로 참조 끊기
-    rowData.value = JSON.parse(JSON.stringify(savedData))
+  // Infinite Row Model DataSource 선언
+  const dataSource = {
+    rowCount: null, // 초기에는 길이를 모르므로 null로 둡니다
+    getRows: async (agParams) => {
+      try {
+        // 서버사이드 데이터 요청
+        const { startRow, endRow, sortModel, filterModel } = agParams
+        console.log("startRow:", startRow, " endRow:", endRow)
+        const response = await fetchPage(startRow, endRow, filterModel, sortModel)
+
+        // ag-grid에 데이터 전달 및 실제 전체 건수 전달
+        agParams.successCallback(response.rows, response.totalCount)
+      } catch (error) {
+        agParams.failCallback()
+      }
+    }
   }
+
+  // 그리드에 생성한 DataSource 등록
+  params.api.setGridOption('datasource', dataSource)
 }
 
 const addRow = () => {
