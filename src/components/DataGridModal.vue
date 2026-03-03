@@ -26,6 +26,7 @@
             :pagination="true"
             :paginationPageSize="5"
             :paginationPageSizeSelector="[5, 10, 20, 50, 100]"
+            :alwaysMultiSort="true"
             :rowModelType="'infinite'"
             :cacheBlockSize="5"
             @grid-ready="onGridReady"
@@ -285,5 +286,8 @@ watch(isOpen, (val) => {
 <style scoped>
 .ag-theme-quartz {
   --ag-border-color: #e0e0e0;
+}
+:deep(.ag-sort-order) {
+  display: none !important;
 }
 </style>

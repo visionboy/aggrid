@@ -19,8 +19,9 @@ const ALL_DATA = Array.from({ length: TOTAL_ROWS }, (_, i) => ({
  * @param {Array} sortModel
  */
 export function fetchPage(startRow, endRow, filterModel = {}, sortModel = []) {
-  console.log("startRow:", startRow, " endRow:", endRow, " sortModel:", sortModel)
+  console.log("startRow:", startRow, " endRow:", endRow)
   console.log("filterModel raw object:", JSON.stringify(filterModel, null, 2))
+  console.log("sortModel raw object:", JSON.stringify(sortModel, null, 2))
   return new Promise((resolve) => {
     // 네트워크 지연 시뮬레이션 (150ms ~ 300ms)
     const mockDelay = Math.floor(Math.random() * 150) + 150
@@ -72,21 +73,32 @@ export function fetchPage(startRow, endRow, filterModel = {}, sortModel = []) {
         })
       }
 
-      // 2. 정렬 로직 (sortModel 적용)
+      // 2. 정렬 로직 (sortModel 적용 - 다중 컬럼 정렬 지원)
       if (sortModel.length > 0) {
-        const sortMeta = sortModel[0] // 기본적으로 단일 정렬 처리
-        const colId = sortMeta.colId
-        const sort = sortMeta.sort // 'asc' 또는 'desc'
-
         processedData.sort((a, b) => {
-          const valueA = a[colId]
-          const valueB = b[colId]
-          if (valueA === valueB) return 0
-          if (sort === 'asc') {
-            return valueA > valueB ? 1 : -1
-          } else {
-            return valueA < valueB ? 1 : -1
+          // sortModel 배열에 들어있는 정렬 기준들을 순차적으로 평가 (예: [col1 asc, col2 desc])
+          for (let i = 0; i < sortModel.length; i++) {
+            const sortMeta = sortModel[i]
+            const colId = sortMeta.colId
+            const sortOrder = sortMeta.sort // 'asc' 또는 'desc'
+
+            const valueA = a[colId]
+            const valueB = b[colId]
+
+            if (valueA === valueB) {
+              // 현재 컬럼의 값이 같으면 다음 정렬 기준으로 넘어감
+              continue
+            }
+
+            // 값이 다를 경우 현재 컬럼의 기준에 따라 즉시 1 또는 -1 반환
+            if (sortOrder === 'asc') {
+              return valueA > valueB ? 1 : -1
+            } else {
+              return valueA < valueB ? 1 : -1
+            }
           }
+          // 모든 정렬 기준에 대해 값이 완벽히 동일하면 순서 변경 없음
+          return 0
         })
       }
 
