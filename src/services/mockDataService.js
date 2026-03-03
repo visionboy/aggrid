@@ -19,7 +19,8 @@ const ALL_DATA = Array.from({ length: TOTAL_ROWS }, (_, i) => ({
  * @param {Array} sortModel
  */
 export function fetchPage(startRow, endRow, filterModel = {}, sortModel = []) {
-  console.log("startRow:", startRow, " endRow:", endRow, " filterModel:", filterModel, " sortModel:", sortModel)
+  console.log("startRow:", startRow, " endRow:", endRow, " sortModel:", sortModel)
+  console.log("filterModel raw object:", JSON.stringify(filterModel, null, 2))
   return new Promise((resolve) => {
     // 네트워크 지연 시뮬레이션 (150ms ~ 300ms)
     const mockDelay = Math.floor(Math.random() * 150) + 150
@@ -32,24 +33,39 @@ export function fetchPage(startRow, endRow, filterModel = {}, sortModel = []) {
           let isMatch = true
           for (const colId in filterModel) {
             const filterMeta = filterModel[colId]
-            const filterType = filterMeta.type
-            const filterValue = filterMeta.filter ? filterMeta.filter.toString().toLowerCase() : ''
             const rowValue = row[colId] ? row[colId].toString().toLowerCase() : ''
 
-            if (filterMeta.filterType === 'text') {
-              if (filterType === 'contains') {
-                isMatch = isMatch && rowValue.includes(filterValue)
-              } else if (filterType === 'notContains') {
-                isMatch = isMatch && !rowValue.includes(filterValue)
-              } else if (filterType === 'equals') {
-                isMatch = isMatch && (rowValue === filterValue)
-              } else if (filterType === 'notEqual') {
-                isMatch = isMatch && (rowValue !== filterValue)
-              } else if (filterType === 'startsWith') {
-                isMatch = isMatch && rowValue.startsWith(filterValue)
-              } else if (filterType === 'endsWith') {
-                isMatch = isMatch && rowValue.endsWith(filterValue)
+            // 단일 조건 평가 함수
+            const evaluateCondition = (condition) => {
+              if (!condition) return true
+              if (condition.filterType !== 'text') return true
+
+              const filterType = condition.type
+              const filterValue = condition.filter ? condition.filter.toString().toLowerCase() : ''
+
+              if (filterType === 'contains') return rowValue.includes(filterValue)
+              if (filterType === 'notContains') return !rowValue.includes(filterValue)
+              if (filterType === 'equals') return rowValue === filterValue
+              if (filterType === 'notEqual') return rowValue !== filterValue
+              if (filterType === 'startsWith') return rowValue.startsWith(filterValue)
+              if (filterType === 'endsWith') return rowValue.endsWith(filterValue)
+
+              return true
+            }
+
+            // 다중 조건 (AND / OR) 이 있는 경우 (AG Grid v30+ 구조 반영: conditions 배열 사용)
+            if (filterMeta.operator && Array.isArray(filterMeta.conditions)) {
+              const cond1Match = evaluateCondition(filterMeta.conditions[0])
+              const cond2Match = evaluateCondition(filterMeta.conditions[1])
+
+              if (filterMeta.operator === 'AND') {
+                isMatch = isMatch && (cond1Match && cond2Match)
+              } else if (filterMeta.operator === 'OR') {
+                isMatch = isMatch && (cond1Match || cond2Match)
               }
+            } else {
+              // 단일 조건인 경우
+              isMatch = isMatch && evaluateCondition(filterMeta)
             }
           }
           return isMatch

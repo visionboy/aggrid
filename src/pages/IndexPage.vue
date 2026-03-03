@@ -7,7 +7,13 @@
         icon="grid_on"
         @click="openModal"
       />
-
+      <q-btn
+        color="secondary"
+        label="엔터프라이즈 데이터 관리 열기"
+        icon="business"
+        @click="openEtModal"
+        class="q-ml-sm"
+      />
     </div>
 
     <q-date-picker
@@ -36,6 +42,7 @@
 
     <!-- 데이터 그리드 모달 -->
     <DataGridModal v-model="showModal" :columnDefs="columnDefs" />
+    <DataGridEtModal v-model="showEtModal" :columnDefs="columnDefs" />
   </q-page>
 </template>
 
@@ -43,12 +50,14 @@
 import { ref, computed } from 'vue'
 import { useDataStore } from '../stores/dataStore'
 import DataGridModal from '../components/DataGridModal.vue'
+import DataGridEtModal from '../components/DataGridEtModal.vue'
 import QDatePicker from '../components/QDatePicker.vue'
 import Col1CellEditor from '../components/cellEditors/Col1CellEditor.vue'
 import Col2CellEditor from '../components/cellEditors/Col2CellEditor.vue'
 import TypeCellEditor from '../components/cellEditors/TypeCellEditor.vue'
 const dataStore = useDataStore()
 const showModal = ref(false)
+const showEtModal = ref(false)
 const date = ref('2026/02/17')
 const savedData = computed(() => dataStore.getSavedData)
 const datetime = ref('2026-02-17 10:00')
@@ -154,6 +163,10 @@ const columnDefs = ref([
 
 const openModal = () => {
   showModal.value = true
+}
+
+const openEtModal = () => {
+  showEtModal.value = true
 }
 </script>
 

@@ -25,10 +25,22 @@
             :localeText="AG_GRID_LOCALE_KO"
             :pagination="true"
             :paginationPageSize="5"
+            :paginationPageSizeSelector="[5, 10, 20, 50, 100]"
             :rowModelType="'infinite'"
             :cacheBlockSize="5"
             @grid-ready="onGridReady"
           />
+
+          <!-- <ag-grid-vue
+          style="width: 100%; height: 100%;"
+          :columnDefs="columnDefs"
+          :defaultColDef="defaultColDef"
+          :rowModelType="'serverSide'"
+          :pagination="true"
+          :paginationPageSize="5"
+          :cacheBlockSize="5"
+          @grid-ready="onGridReady"
+        /> -->
         </div>
       </q-card-section>
     </q-card>
@@ -109,7 +121,19 @@ const AG_GRID_LOCALE_KO = {
   cancelFilter: '취소',
   selectAll: '(전체 선택)',
   searchOoo: '검색...',
-  noMatches: '결과 없음'
+  noMatches: '결과 없음',
+
+  // 페이징 설정
+  page: '페이지',
+  more: '더보기',
+  to: '-',
+  of: '/',
+  next: '다음',
+  last: '마지막',
+  first: '처음',
+  previous: '이전',
+  loadingOoo: '로딩 중...',
+  pageSizeSelectorLabel: '페이지 당 보기:'
 }
 
 const defaultColDef = {
@@ -155,6 +179,42 @@ const onGridReady = (params) => {
 
   // 그리드에 생성한 DataSource 등록
   params.api.setGridOption('datasource', dataSource)
+
+
+  // 서버 사이드 데이터소스 (Server-Side Datasource) 객체 생성
+  // import 'ag-grid-enterprise'
+
+  // // 1. 서버 사이드 데이터소스 (Server-Side Datasource) 객체 생성
+  // const serverSideDatasource = {
+  //   getRows: async (agParams) => {
+  //     try {
+  //       // agParams.request 안에는 다음과 같은 풍부한 서버사이드 정보가 들어있습니다.
+  //       // startRow, endRow, sortModel, filterModel 외에도
+  //       // rowGroupCols(그룹핑), valueCols(집계), pivotCols(피벗) 정보들이 포함됩니다.
+  //       const request = agParams.request
+
+  //       console.log("서버로 전송되는 Request 객체: ", request)
+  //       // API 호출 (현재 만들어둔 mock API 활용 예시)
+  //       const response = await fetchPage(
+  //           request.startRow,
+  //           request.endRow,
+  //           request.filterModel,
+  //           request.sortModel
+  //       )
+  //       // 2. 서버에서 받은 데이터(rows)와 전체 건수(rowCount)를 그리드에 전달하여 렌더링
+  //       agParams.success({
+  //         rowData: response.rows,
+  //         rowCount: response.totalCount
+  //       })
+  //     } catch (error) {
+  //       // 실패 시 에러 처리
+  //       console.error(error)
+  //       agParams.fail()
+  //     }
+  //   }
+  // }
+  // // 3. 그리드 API에 서버사이드 데이터소스를 등록
+  // params.api.setServerSideDatasource(serverSideDatasource)
 }
 
 const addRow = () => {
