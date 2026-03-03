@@ -19,6 +19,7 @@ const ALL_DATA = Array.from({ length: TOTAL_ROWS }, (_, i) => ({
  * @param {Array} sortModel
  */
 export function fetchPage(startRow, endRow, filterModel = {}, sortModel = []) {
+  console.log("startRow:", startRow, " endRow:", endRow, " filterModel:", filterModel, " sortModel:", sortModel)
   return new Promise((resolve) => {
     // 네트워크 지연 시뮬레이션 (150ms ~ 300ms)
     const mockDelay = Math.floor(Math.random() * 150) + 150

@@ -142,7 +142,7 @@ const onGridReady = (params) => {
       try {
         // 서버사이드 데이터 요청
         const { startRow, endRow, sortModel, filterModel } = agParams
-        console.log("startRow:", startRow, " endRow:", endRow)
+
         const response = await fetchPage(startRow, endRow, filterModel, sortModel)
 
         // ag-grid에 데이터 전달 및 실제 전체 건수 전달
