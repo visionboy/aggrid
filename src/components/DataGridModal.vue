@@ -18,11 +18,14 @@
           <ag-grid-vue
             ref="gridRef"
             style="width: 100%; height: 100%;"
-            :columnDefs="columnDefs"
+            :columnDefs="processedColumnDefs"
             :rowData="rowData"
             :defaultColDef="defaultColDef"
             :rowSelection="'multiple'"
             :context="gridContext"
+            :localeText="AG_GRID_LOCALE_KO"
+            :pagination="true"
+            :paginationPageSize="5"
             @grid-ready="onGridReady"
           />
         </div>
@@ -45,14 +48,16 @@ import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-quartz.css'
 import { useDataStore } from '../stores/dataStore'
 import SearchModal from './SearchModal.vue'
-import Col1CellEditor from './cellEditors/Col1CellEditor.vue'
-import Col2CellEditor from './cellEditors/Col2CellEditor.vue'
-import TypeCellEditor from './cellEditors/TypeCellEditor.vue'
+
 
 const props = defineProps({
   modelValue: {
     type: Boolean,
     default: false
+  },
+  columnDefs: {
+    type: Array,
+    required: true
   }
 })
 
@@ -71,53 +76,39 @@ const isOpen = computed({
   set: (val) => emit('update:modelValue', val)
 })
 
-const columnDefs = [
-  {
-    headerName: '',
-    checkboxSelection: true,
-    headerCheckboxSelection: true,
-    width: 50,
-    pinned: 'left'
-  },
-  {
-    field: 'TYPE',
-    headerName: 'TYPE',
-    width: 120,
-    editable: true,
-    cellEditor: TypeCellEditor,
-    cellStyle: params => {
-      const styles = { padding: '0' } // 셀 패딩 제거
-      if (params.node.isEditing && params.colDef.field === 'TYPE') {
-        styles.backgroundColor = '#e0e0e0'
-      }
-      return styles
+const processedColumnDefs = computed(() => {
+  return props.columnDefs.map(colDef => {
+    const newColDef = { ...colDef }
+    if (newColDef.filterParams && newColDef.filterParams.filterOptions) {
+      newColDef.filterParams = { ...newColDef.filterParams }
+      delete newColDef.filterParams.filterOptions
     }
-  },
-  {
-    field: 'col1',
-    headerName: 'col1',
-    flex: 1,
-    editable: true,
-    cellEditor: Col1CellEditor,
-    cellStyle: params => {
-      const styles = { padding: '0' }
-      if (params.data && params.data.TYPE === 'TP2') {
-        styles.backgroundColor = '#87CEEB' // 하늘색
-      } else {
-        styles.backgroundColor = '#000000'
-      }
-      return styles
-    }
-  },
-  {
-    field: 'col2',
-    headerName: 'col2',
-    flex: 1,
-    editable: true,
-    cellEditor: Col2CellEditor,
-    cellStyle: { padding: '0' }
-  }
-]
+    return newColDef
+  })
+})
+
+
+
+const AG_GRID_LOCALE_KO = {
+  contains: '포함',
+  notContains: '포함하지 않음',
+  startsWith: '시작함',
+  endsWith: '끝남',
+  equals: '같음',
+  notEqual: '같지 않음',
+  blank: '비어 있음',
+  notBlank: '비어 있지 않음',
+  empty: '선택...',
+  andCondition: '그리고',
+  orCondition: '또는',
+  filterOoo: '검색...',
+  clearFilter: '초기화',
+  applyFilter: '적용',
+  cancelFilter: '취소',
+  selectAll: '(전체 선택)',
+  searchOoo: '검색...',
+  noMatches: '결과 없음'
+}
 
 const defaultColDef = {
   sortable: true,
@@ -141,7 +132,7 @@ const gridContext = {
 
 const onGridReady = (params) => {
   gridApi.value = params.api
-  
+
   // 모달이 열릴 때 Store에 저장된 데이터가 있으면 로드
   const savedData = dataStore.getSavedData
   if (savedData && savedData.length > 0) {
@@ -156,7 +147,7 @@ const addRow = () => {
     col1: '',
     col2: ''
   }
-  
+
   if (gridApi.value) {
     // Transaction API를 사용하여 행 추가 (그리드 즉시 갱신)
     gridApi.value.applyTransaction({ add: [newRow] })
@@ -168,12 +159,12 @@ const addRow = () => {
 
 const deleteRows = () => {
   if (!gridApi.value) return
-  
+
   const selectedRows = gridApi.value.getSelectedRows()
   if (selectedRows.length === 0) {
     return
   }
-  
+
   // Transaction API를 사용하여 행 삭제 (그리드 즉시 갱신)
   gridApi.value.applyTransaction({ remove: selectedRows })
 }
@@ -186,7 +177,7 @@ const saveData = () => {
   gridApi.value.forEachNode((node) => {
     allData.push(node.data)
   })
-  
+
   dataStore.saveData(allData)
   closeModal()
 }
@@ -208,7 +199,7 @@ watch(isOpen, (val) => {
     const savedData = dataStore.getSavedData
     // 깊은 복사로 참조 끊기
     const dataToLoad = savedData && savedData.length > 0 ? JSON.parse(JSON.stringify(savedData)) : []
-    
+
     // API 직접 호출 대신 Vue 반응형 데이터를 업데이트하여 안정성 확보
     rowData.value = dataToLoad
   }

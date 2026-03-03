@@ -35,7 +35,7 @@
 
 
     <!-- 데이터 그리드 모달 -->
-    <DataGridModal v-model="showModal" />
+    <DataGridModal v-model="showModal" :columnDefs="columnDefs" />
   </q-page>
 </template>
 
@@ -44,7 +44,9 @@ import { ref, computed } from 'vue'
 import { useDataStore } from '../stores/dataStore'
 import DataGridModal from '../components/DataGridModal.vue'
 import QDatePicker from '../components/QDatePicker.vue'
-
+import Col1CellEditor from '../components/cellEditors/Col1CellEditor.vue'
+import Col2CellEditor from '../components/cellEditors/Col2CellEditor.vue'
+import TypeCellEditor from '../components/cellEditors/TypeCellEditor.vue'
 const dataStore = useDataStore()
 const showModal = ref(false)
 const date = ref('2026/02/17')
@@ -95,6 +97,60 @@ const tableColumns = [
     sortable: true
   }
 ]
+
+const columnDefs = ref([
+  {
+    headerName: '',
+    checkboxSelection: true,
+    headerCheckboxSelection: true,
+    width: 50,
+    pinned: 'left'
+  },
+  {
+    field: 'TYPE',
+    headerName: 'TYPE',
+    width: 120,
+    editable: true,
+    cellEditor: TypeCellEditor,
+    cellStyle: params => {
+      const styles = { padding: '0' } // 셀 패딩 제거
+      if (params.node.isEditing && params.colDef.field === 'TYPE') {
+        styles.backgroundColor = '#e0e0e0'
+      }
+      return styles
+    }
+  },
+  {
+    field: 'col1',
+    headerName: 'col1',
+    flex: 1,
+    editable: true,
+    cellEditor: Col1CellEditor,
+    // cellStyle: params => {
+    //   const styles = { padding: '0' }
+    //   if (params.data && params.data.TYPE === 'TP2') {
+    //     styles.backgroundColor = '#87CEEB' // 하늘색
+    //   } else {
+    //     styles.backgroundColor = '#000000'
+    //   }
+    //   return styles
+    // },
+    filterParams: {
+      filterOptions: ['contains', 'notContains']
+    }
+  },
+  {
+    field: 'col2',
+    headerName: 'col2',
+    flex: 1,
+    editable: true,
+    cellEditor: Col2CellEditor,
+    cellStyle: { padding: '0' },
+    filterParams: {
+      filterOptions: ['contains', 'notContains']
+    }
+  }
+])
 
 const openModal = () => {
   showModal.value = true
