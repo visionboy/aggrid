@@ -30,6 +30,7 @@
             :rowModelType="'serverSide'"
             :cacheBlockSize="5"
             @grid-ready="onGridReady"
+            @cell-clicked="onCellClicked"
           />
         </div>
       </q-card-section>
@@ -237,6 +238,15 @@ const onSearchSelect = (selectedValue) => {
   if (currentCallback.value) {
     currentCallback.value(selectedValue)
     currentCallback.value = null
+  }
+}
+
+const onCellClicked = (params) => {
+  if (params.colDef.field === 'col1' && params.api) {
+    params.api.startEditingCell({
+      rowIndex: params.rowIndex,
+      colKey: params.column.getId()
+    })
   }
 }
 

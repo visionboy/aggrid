@@ -30,6 +30,7 @@
             :rowModelType="'infinite'"
             :cacheBlockSize="5"
             @grid-ready="onGridReady"
+            @cell-clicked="onCellClicked"
           />
 
           <!-- <ag-grid-vue
@@ -268,6 +269,13 @@ const onSearchSelect = (selectedValue) => {
     currentCallback.value(selectedValue)
     currentCallback.value = null
   }
+}
+
+const onCellClicked = (params) => {
+  params.api.startEditingCell({
+    rowIndex: params.rowIndex,
+    colKey: params.column.getId()
+  })
 }
 
 // 모달이 열릴 때마다 데이터 리로드
