@@ -22,8 +22,7 @@
     />
 
     <div class="q-my-md" style="max-width: 300px">
-      <q-select
-        ref="selectRef"
+      <QxSelect
         filled
         v-model="selectedOption"
         :options="options"
@@ -60,7 +59,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useDataStore } from '../stores/dataStore'
 import DataGridModal from '../components/DataGridModal.vue'
 import DataGridEtModal from '../components/DataGridEtModal.vue'
@@ -68,6 +67,7 @@ import QDatePicker from '../components/QDatePicker.vue'
 import Col1CellEditor from '../components/cellEditors/Col1CellEditor.vue'
 import Col2CellEditor from '../components/cellEditors/Col2CellEditor.vue'
 import TypeCellEditor from '../components/cellEditors/TypeCellEditor.vue'
+import QxSelect from '../components/QxSelect.vue'
 const dataStore = useDataStore()
 const showModal = ref(false)
 const showEtModal = ref(false)
@@ -81,28 +81,6 @@ const myDate2 = ref('2026/05/01')
 
 const selectedOption = ref(null)
 const options = ref(['Google', 'Facebook', 'Twitter', 'Apple', 'Oracle','Google', 'Facebook', 'Twitter', 'Apple', 'Oracle','Google', 'Facebook', 'Twitter', 'Apple', 'Oracle'])
-const selectRef = ref(null)
-
-const handleScroll = () => {
-  if (!selectRef.value) return
-  const el = selectRef.value.$el
-  if (!el) return
-  const rect = el.getBoundingClientRect()
-  const isVisible =
-    rect.bottom > 0 &&
-    rect.top < (window.innerHeight || document.documentElement.clientHeight)
-  if (!isVisible) {
-    selectRef.value.hidePopup()
-  }
-}
-
-onMounted(() => {
-  window.addEventListener('scroll', handleScroll, true)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll, true)
-})
 
 const htmlContent = ref('<a href="#" class="getUserInfo" data-age="30" data-name="albert">click</a>');
 
