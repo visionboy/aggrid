@@ -21,6 +21,16 @@
       label="아이콘만 클릭 가능"
     />
 
+    <div class="q-my-md" style="max-width: 300px">
+      <q-select
+        ref="selectRef"
+        filled
+        v-model="selectedOption"
+        :options="options"
+        label="옵션을 선택하세요"
+      />
+    </div>
+
     <div v-html="htmlContent" @click="handleHtmlClick"></div>
 
     <div v-if="savedData.length > 0" class="saved-data-section">
@@ -38,6 +48,9 @@
       저장된 데이터가 없습니다. "데이터 관리 열기" 버튼을 클릭하여 데이터를 추가하세요.
     </div>
 
+    <div style="height: 1000px;">
+      asdfsdf
+    </div>
 
 
     <!-- 데이터 그리드 모달 -->
@@ -47,7 +60,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useDataStore } from '../stores/dataStore'
 import DataGridModal from '../components/DataGridModal.vue'
 import DataGridEtModal from '../components/DataGridEtModal.vue'
@@ -65,6 +78,31 @@ const tab = ref('date') // 기본적으로 날짜 탭을 먼저 보여줌
 
 const myDate1 = ref('2026/02/17')
 const myDate2 = ref('2026/05/01')
+
+const selectedOption = ref(null)
+const options = ref(['Google', 'Facebook', 'Twitter', 'Apple', 'Oracle','Google', 'Facebook', 'Twitter', 'Apple', 'Oracle','Google', 'Facebook', 'Twitter', 'Apple', 'Oracle'])
+const selectRef = ref(null)
+
+const handleScroll = () => {
+  if (!selectRef.value) return
+  const el = selectRef.value.$el
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  const isVisible =
+    rect.bottom > 0 &&
+    rect.top < (window.innerHeight || document.documentElement.clientHeight)
+  if (!isVisible) {
+    selectRef.value.hidePopup()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll, true)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll, true)
+})
 
 const htmlContent = ref('<a href="#" class="getUserInfo" data-age="30" data-name="albert">click</a>');
 
